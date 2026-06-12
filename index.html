@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRUTHS SMP — Mod Application</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f4;
+      --bg3: #f0ede8;
+      --text: #1a1a1a;
+      --text2: #555550;
+      --text3: #999990;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --accent: #7F77DD;
+      --accent-dark: #534AB7;
+      --accent-soft: rgba(127,119,221,0.10);
+      --radius: 10px;
+      --radius-lg: 14px;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --bg2: #2c2c2e;
+        --bg3: #3a3a3c;
+        --text: #f2f2f7;
+        --text2: #aeaeb2;
+        --text3: #636366;
+        --border: rgba(255,255,255,0.10);
+        --border2: rgba(255,255,255,0.20);
+        --accent-soft: rgba(127,119,221,0.15);
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 5rem;
+    }
+
+    .app-wrap {
+      max-width: 620px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      padding: 2.5rem 2rem;
+    }
+
+    .header { text-align: center; margin-bottom: 2.5rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: 20px; padding: 4px 14px;
+      font-size: 12px; color: var(--text2); margin-bottom: 1rem;
+    }
+    .header h1 { font-size: 22px; font-weight: 600; margin-bottom: 0.4rem; }
+    .header p { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+    .progress-bar { background: var(--bg2); border-radius: 8px; height: 4px; margin-bottom: 0.5rem; overflow: hidden; }
+    .progress-fill { height: 4px; background: var(--accent); border-radius: 8px; transition: width 0.4s ease; }
+    .progress-label { font-size: 12px; color: var(--text3); text-align: right; margin-bottom: 2rem; }
+
+    .step { display: none; }
+    .step.active { display: block; animation: fadein 0.25s ease; }
+    @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .step-eyebrow { font-size: 11px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.35rem; }
+    .step-title { font-size: 18px; font-weight: 600; margin-bottom: 0.25rem; }
+    .step-desc { font-size: 14px; color: var(--text2); margin-bottom: 1.75rem; line-height: 1.6; }
+
+    .field { margin-bottom: 1.2rem; }
+    .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+    .field input, .field textarea, .field select {
+      width: 100%; border: 0.5px solid var(--border2);
+      border-radius: var(--radius); padding: 10px 12px;
+      font-size: 14px; font-family: var(--font);
+      color: var(--text); background: var(--bg);
+      resize: vertical; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(127,119,221,0.15);
+    }
+    .field textarea { min-height: 100px; line-height: 1.6; }
+    .field-hint { font-size: 12px; color: var(--text3); margin-top: 5px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .radio-group { display: flex; flex-direction: column; gap: 8px; }
+    .radio-opt {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 0.5px solid var(--border);
+      border-radius: var(--radius); cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .radio-opt:hover { border-color: var(--border2); background: var(--bg2); }
+    .radio-opt.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .radio-opt input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+    .radio-opt span { font-size: 14px; }
+
+    .activity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .activity-card {
+      border: 0.5px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .activity-card:hover { border-color: var(--border2); background: var(--bg2); }
+    .activity-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .activity-card .act-label { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .activity-card .act-sub { font-size: 12px; color: var(--text2); }
+
+    .scenario-box {
+      background: var(--bg2); border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 12px 14px; margin-bottom: 0.75rem;
+      font-size: 13px; color: var(--text2); line-height: 1.6;
+    }
+
+    .btns { display: flex; gap: 10px; justify-content: space-between; margin-top: 2rem; }
+    .btn-back {
+      background: transparent; border: 0.5px solid var(--border2);
+      border-radius: var(--radius); padding: 10px 20px;
+      font-size: 14px; font-family: var(--font); color: var(--text2);
+      cursor: pointer; transition: background 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-back:hover { background: var(--bg2); }
+    .btn-next {
+      background: var(--accent); border: none; border-radius: var(--radius);
+      padding: 10px 24px; font-size: 14px; font-family: var(--font);
+      color: #fff; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-next:hover { background: var(--accent-dark); }
+    .btn-next:active { transform: scale(0.98); }
+
+    .error-msg { font-size: 12px; color: #e24b4a; margin-top: 6px; display: none; }
+
+    .success-screen { text-align: center; padding: 3rem 1rem; display: none; }
+    .success-screen .check {
+      width: 56px; height: 56px; background: var(--accent-soft);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; margin: 0 auto 1.25rem;
+      font-size: 24px; color: var(--accent);
+    }
+    .success-screen h2 { font-size: 20px; font-weight: 600; margin-bottom: 0.5rem; }
+    .success-screen p { font-size: 14px; color: var(--text2); line-height: 1.6; max-width: 380px; margin: 0 auto; }
+
+    @media (max-width: 480px) {
+      .app-wrap { padding: 1.75rem 1.25rem; }
+      .field-row { grid-template-columns: 1fr; }
+      .activity-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrap">
+  <div id="form-body">
+
+    <div class="header">
+      <div class="badge"><i class="ti ti-shield" style="font-size:14px"></i> TRUTHS SMP</div>
+      <h1>Mod Application</h1>
+      <p>Apply to join the moderation team. We review all applications carefully — be honest and detailed.</p>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:16.6%"></div></div>
+    <div class="progress-label" id="prog-label">Step 1 of 6</div>
+
+    <!-- STEP 1 -->
+    <div class="step active" id="step-1">
+      <div class="step-eyebrow">Who are you</div>
+      <div class="step-title">Basic info</div>
+      <div class="step-desc">Let us know who we're reading about.</div>
+      <div class="field-row">
+        <div class="field"><label>Minecraft username</label><input type="text" id="mc-user" placeholder="e.g. CaptainCrown"></div>
+        <div class="field"><label>Discord tag</label><input type="text" id="discord-tag" placeholder="e.g. @user or user#1234"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Age</label><input type="number" id="age" placeholder="e.g. 18" min="10" max="60"></div>
+        <div class="field">
+          <label>Timezone</label>
+          <select id="timezone">
+            <option value="">Select timezone</option>
+            <option>UTC+5:45 (Nepal)</option>
+            <option>UTC+5:30 (India)</option>
+            <option>UTC+0 (London / UTC)</option>
+            <option>UTC-5 (Eastern US)</option>
+            <option>UTC-6 (Central US)</option>
+            <option>UTC-7 (Mountain US)</option>
+            <option>UTC-8 (Pacific US)</option>
+            <option>UTC+1 (Central Europe)</option>
+            <option>UTC+8 (Asia/Manila/China)</option>
+            <option>UTC+9 (Japan/Korea)</option>
+            <option>UTC+10 (Australia East)</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div id="err-1" class="error-msg">Please fill in all fields before continuing.</div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" id="step-2">
+      <div class="step-eyebrow">Your history</div>
+      <div class="step-title">How long have you been here?</div>
+      <div class="step-desc">Familiarity with the community matters a lot to us.</div>
+      <div class="field">
+        <label>How long have you been part of TRUTHS (server + Discord)?</label>
+        <div class="radio-group" id="tenure-group">
+          <label class="radio-opt"><input type="radio" name="tenure" value="less-1month"> <span>Less than 1 month</span></label>
+          <label class="radio-opt"><input type="radio" name="tenure" value="1-3months"> <span>1–3 months</span></label>
+          <label class="radio-opt"><input type="radio" name="tenure" value="3-6months"> <span>3–6 months</span></label>
+          <label class="radio-opt"><input type="radio" name="tenure" value="6-12months"> <span>6–12 months</span></label>
+          <label class="radio-opt"><input type="radio" name="tenure" value="1year+"> <span>Over a year</span></label>
+        </div>
+      </div>
+      <div id="err-2" class="error-msg">Please select an option.</div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" id="step-3">
+      <div class="step-eyebrow">Your activity</div>
+      <div class="step-title">How active are you?</div>
+      <div class="step-desc">Mods need to be reachable. Give us a realistic picture of your week.</div>
+      <div class="field">
+        <label>Average hours per week on the SMP server</label>
+        <div class="activity-grid" id="smp-hours">
+          <div class="activity-card" data-val="1-5"><div class="act-label">1–5 hrs/week</div><div class="act-sub">Casual player</div></div>
+          <div class="activity-card" data-val="5-15"><div class="act-label">5–15 hrs/week</div><div class="act-sub">Regular</div></div>
+          <div class="activity-card" data-val="15-30"><div class="act-label">15–30 hrs/week</div><div class="act-sub">Dedicated</div></div>
+          <div class="activity-card" data-val="30+"><div class="act-label">30+ hrs/week</div><div class="act-sub">Very active</div></div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:1.25rem">
+        <label>Average hours per week on the Discord server</label>
+        <div class="activity-grid" id="discord-hours">
+          <div class="activity-card" data-val="1-5"><div class="act-label">1–5 hrs/week</div><div class="act-sub">Check-ins only</div></div>
+          <div class="activity-card" data-val="5-15"><div class="act-label">5–15 hrs/week</div><div class="act-sub">Active chatter</div></div>
+          <div class="activity-card" data-val="15-30"><div class="act-label">15–30 hrs/week</div><div class="act-sub">Daily presence</div></div>
+          <div class="activity-card" data-val="30+"><div class="act-label">30+ hrs/week</div><div class="act-sub">Almost always on</div></div>
+        </div>
+      </div>
+      <div id="err-3" class="error-msg">Please select both activity levels.</div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step" id="step-4">
+      <div class="step-eyebrow">Your experience</div>
+      <div class="step-title">Have you moderated before?</div>
+      <div class="step-desc">No prior experience required — but be honest.</div>
+      <div class="field">
+        <label>Staff/mod experience on other servers</label>
+        <div class="radio-group" id="exp-group">
+          <label class="radio-opt"><input type="radio" name="exp" value="none"> <span>None — this would be my first time</span></label>
+          <label class="radio-opt"><input type="radio" name="exp" value="small"> <span>Yes, on a small server (&lt;100 members)</span></label>
+          <label class="radio-opt"><input type="radio" name="exp" value="medium"> <span>Yes, on a medium server (100–500 members)</span></label>
+          <label class="radio-opt"><input type="radio" name="exp" value="large"> <span>Yes, on a large server (500+ members)</span></label>
+        </div>
+      </div>
+      <div class="field" id="exp-detail-field" style="display:none">
+        <label>Briefly describe that experience</label>
+        <textarea id="exp-detail" placeholder="Server name, your role, how long, what you handled..."></textarea>
+      </div>
+      <div id="err-4" class="error-msg">Please select an option.</div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step" id="step-5">
+      <div class="step-eyebrow">Your judgment</div>
+      <div class="step-title">Two scenarios</div>
+      <div class="step-desc">There's no single right answer — we want to see how you think.</div>
+      <div class="field">
+        <div class="scenario-box"><strong>Scenario A:</strong> A player messages you claiming someone griefed their build. The accused says it was an accident. CoreProtect logs are inconclusive. What do you do?</div>
+        <textarea id="sc-a" placeholder="Walk us through your approach..." style="min-height:90px"></textarea>
+      </div>
+      <div class="field">
+        <div class="scenario-box"><strong>Scenario B:</strong> Two players you're friends with are in a heated argument in public chat and members are taking sides. How do you handle this without losing your fairness?</div>
+        <textarea id="sc-b" placeholder="Walk us through your approach..." style="min-height:90px"></textarea>
+      </div>
+      <div id="err-5" class="error-msg">Please answer both scenarios.</div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="step" id="step-6">
+      <div class="step-eyebrow">Final words</div>
+      <div class="step-title">Why you, and what else?</div>
+      <div class="step-desc">Almost done. These last answers carry the most weight.</div>
+      <div class="field">
+        <label>Why do you want to be a mod for TRUTHS SMP?</label>
+        <textarea id="why-mod" placeholder="Be specific — what drives you to apply right now?"></textarea>
+      </div>
+      <div class="field">
+        <label>One thing you'd change or improve about the server</label>
+        <textarea id="improvement" placeholder="Be honest, we appreciate real feedback." style="min-height:80px"></textarea>
+      </div>
+      <div class="field">
+        <label>Anything else you want us to know? <span style="font-weight:400; color:var(--text3)">(optional)</span></label>
+        <textarea id="extra" placeholder="Skills, availability notes, extra context..." style="min-height:70px"></textarea>
+      </div>
+      <div id="err-6" class="error-msg">Please fill in the required fields.</div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-back" id="btn-back" style="display:none" onclick="prevStep()"><i class="ti ti-arrow-left"></i> Back</button>
+      <button class="btn-next" id="btn-next" onclick="nextStep()">Next <i class="ti ti-arrow-right"></i></button>
+    </div>
+
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="success-screen">
+    <div class="check"><i class="ti ti-check"></i></div>
+    <h2>Application submitted!</h2>
+    <p>Thanks for applying to the TRUTHS SMP mod team. We'll review your application and reach out via Discord within a few days.</p>
+    <p style="margin-top:1rem; font-size:13px; color:var(--text3)">Keep being active — the team is watching 👀</p>
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 6;
+  let smpHours = null, discordHours = null;
+
+  document.querySelectorAll('#smp-hours .activity-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('#smp-hours .activity-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      smpHours = card.dataset.val;
+    });
+  });
+
+  document.querySelectorAll('#discord-hours .activity-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('#discord-hours .activity-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      discordHours = card.dataset.val;
+    });
+  });
+
+  document.querySelectorAll('.radio-opt input').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const grp = radio.closest('.radio-group');
+      grp.querySelectorAll('.radio-opt').forEach(o => o.classList.remove('selected'));
+      radio.closest('.radio-opt').classList.add('selected');
+      if (radio.name === 'exp') {
+        document.getElementById('exp-detail-field').style.display = radio.value === 'none' ? 'none' : 'block';
+      }
+    });
+  });
+
+  function validate(step) {
+    const err = document.getElementById('err-' + step);
+    err.style.display = 'none';
+    if (step === 1) {
+      if (!document.getElementById('mc-user').value.trim() ||
+          !document.getElementById('discord-tag').value.trim() ||
+          !document.getElementById('age').value.trim() ||
+          !document.getElementById('timezone').value) {
+        err.style.display = 'block'; return false;
+      }
+    }
+    if (step === 2 && !document.querySelector('input[name="tenure"]:checked')) { err.style.display = 'block'; return false; }
+    if (step === 3 && (!smpHours || !discordHours)) { err.style.display = 'block'; return false; }
+    if (step === 4 && !document.querySelector('input[name="exp"]:checked')) { err.style.display = 'block'; return false; }
+    if (step === 5) {
+      if (!document.getElementById('sc-a').value.trim() || !document.getElementById('sc-b').value.trim()) {
+        err.style.display = 'block'; return false;
+      }
+    }
+    if (step === 6) {
+      if (!document.getElementById('why-mod').value.trim() || !document.getElementById('improvement').value.trim()) {
+        err.style.display = 'block'; return false;
+      }
+    }
+    return true;
+  }
+
+  function nextStep() {
+    if (!validate(currentStep)) return;
+    if (currentStep === totalSteps) {
+      document.getElementById('form-body').style.display = 'none';
+      document.getElementById('success-screen').style.display = 'block';
+      return;
+    }
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    currentStep++;
+    document.getElementById('step-' + currentStep).classList.add('active');
+    updateUI();
+  }
+
+  function prevStep() {
+    if (currentStep === 1) return;
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    currentStep--;
+    document.getElementById('step-' + currentStep).classList.add('active');
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('prog').style.width = ((currentStep / totalSteps) * 100) + '%';
+    document.getElementById('prog-label').textContent = 'Step ' + currentStep + ' of ' + totalSteps;
+    document.getElementById('btn-back').style.display = currentStep > 1 ? 'inline-flex' : 'none';
+    const btn = document.getElementById('btn-next');
+    btn.innerHTML = currentStep === totalSteps
+      ? 'Submit application <i class="ti ti-send"></i>'
+      : 'Next <i class="ti ti-arrow-right"></i>';
+  }
+</script>
+</body>
+</html>
