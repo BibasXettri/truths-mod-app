@@ -182,9 +182,22 @@
       <div class="step-eyebrow">Who are you</div>
       <div class="step-title">Basic info</div>
       <div class="step-desc">Let us know who we're reading about.</div>
+      <div class="field">
+        <label>Minecraft username</label>
+        <input type="text" id="mc-user" placeholder="e.g. CaptainCrown — type none if you don't have one">
+        <div class="field-hint">If you don't play Minecraft, just type <strong>none</strong>.</div>
+      </div>
       <div class="field-row">
-        <div class="field"><label>Minecraft username</label><input type="text" id="mc-user" placeholder="e.g. CaptainCrown"></div>
-        <div class="field"><label>Discord tag</label><input type="text" id="discord-tag" placeholder="e.g. @user or user#1234"></div>
+        <div class="field">
+          <label>Discord username</label>
+          <input type="text" id="discord-username" placeholder="e.g. captaincrown">
+          <div class="field-hint">Your @username, no # needed.</div>
+        </div>
+        <div class="field">
+          <label>Discord user ID</label>
+          <input type="text" id="discord-id" placeholder="e.g. 123456789012345678">
+          <div class="field-hint">Settings → Advanced → Developer Mode → right-click your name → Copy User ID.</div>
+        </div>
       </div>
       <div class="field-row">
         <div class="field"><label>Age</label><input type="number" id="age" placeholder="e.g. 18" min="10" max="60"></div>
@@ -364,7 +377,8 @@
     err.style.display = 'none';
     if (step === 1) {
       if (!document.getElementById('mc-user').value.trim() ||
-          !document.getElementById('discord-tag').value.trim() ||
+          !document.getElementById('discord-username').value.trim() ||
+          !document.getElementById('discord-id').value.trim() ||
           !document.getElementById('age').value.trim() ||
           !document.getElementById('timezone').value) {
         err.style.display = 'block'; return false;
@@ -386,11 +400,52 @@
     return true;
   }
 
-  function nextStep() {
+  async function nextStep() {
     if (!validate(currentStep)) return;
     if (currentStep === totalSteps) {
-      document.getElementById('form-body').style.display = 'none';
-      document.getElementById('success-screen').style.display = 'block';
+      const btn = document.getElementById('btn-next');
+      btn.innerHTML = 'Submitting... <i class="ti ti-loader-2"></i>';
+      btn.disabled = true;
+
+      const data = {
+        'Minecraft Username':    document.getElementById('mc-user').value.trim(),
+        'Discord Username':      document.getElementById('discord-username').value.trim(),
+        'Discord User ID':       document.getElementById('discord-id').value.trim(),
+        'Age':                   document.getElementById('age').value.trim(),
+        'Timezone':              document.getElementById('timezone').value,
+        'Time in Community':     document.querySelector('input[name="tenure"]:checked')?.value || '',
+        'SMP Hours/Week':        smpHours || '',
+        'Discord Hours/Week':    discordHours || '',
+        'Mod Experience':        document.querySelector('input[name="exp"]:checked')?.value || '',
+        'Experience Detail':     document.getElementById('exp-detail').value.trim(),
+        'Scenario A (Grief)':    document.getElementById('sc-a').value.trim(),
+        'Scenario B (Conflict)': document.getElementById('sc-b').value.trim(),
+        'Why Mod':               document.getElementById('why-mod').value.trim(),
+        'Improvement Idea':      document.getElementById('improvement').value.trim(),
+        'Extra Notes':           document.getElementById('extra').value.trim(),
+      };
+
+      try {
+        const res = await fetch('https://formspree.io/f/xnjyggpp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (res.ok) {
+          document.getElementById('form-body').style.display = 'none';
+          document.getElementById('success-screen').style.display = 'block';
+        } else {
+          btn.innerHTML = 'Submit application <i class="ti ti-send"></i>';
+          btn.disabled = false;
+          document.getElementById('err-6').textContent = 'Submission failed — please try again.';
+          document.getElementById('err-6').style.display = 'block';
+        }
+      } catch(e) {
+        btn.innerHTML = 'Submit application <i class="ti ti-send"></i>';
+        btn.disabled = false;
+        document.getElementById('err-6').textContent = 'Network error — check your connection and try again.';
+        document.getElementById('err-6').style.display = 'block';
+      }
       return;
     }
     document.getElementById('step-' + currentStep).classList.remove('active');
